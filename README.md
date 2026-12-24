@@ -1,2 +1,24 @@
-# moonland-3d-showcase
-Interactive Three.js 3D showcase and technical summary for the Moonland Bear Mascot GLB model
+# Moonland 3D 小熊模型交互展示页
+
+基于 Three.js 构建的交互式 3D 模型展示与技术摘要网页，用于在线预览与查阅 `moonland-3D-模型-zgl84f-compatible.glb`（Q 版摩天轮站长小熊吉祥物）的外观细节、技术参数与优化建议。
+
+## 功能特性
+
+- **实时 3D 交互展台**：支持鼠标拖拽 360° 旋转、滚轮缩放、右键平移与自动旋转。
+- **快捷视角与检视工具**：内置正面、3/4 视角、左/右侧、背面视角平滑切换，支持线框拓扑检视、浅色/暗色展台切换及全屏浏览。
+- **六视角渲染参考图**：提供可点击放大的静态多视角参考图，在不支持 WebGL 或离线环境下也会自动降级展示。
+- **完整技术规格与优化建议**：包含 GLB 二进制体积分布可视化、面数/贴图/包围盒参数表，以及面向 Web 轻量化与骨骼动画改造的建议。
+
+## 本地预览
+
+由于浏览器限制 `file://` 协议通过 `fetch` 加载 `.glb` 文件，建议在项目根目录启动任意本地静态服务器：
+
+```bash
+python3 -m http.server 8000
+```
+
+随后在浏览器访问 `http://localhost:8000`。
+
+## 启用 GitHub Pages
+
+在 GitHub 仓库的 **Settings → Pages** 中将 Source 设为 **Deploy from a branch**，选择 `main` 分支与 `/ (root)` 目录保存，即可获得在线访问链接。

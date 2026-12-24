@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Moonland 3D 小熊模型交互展示与摘要报告</title>
+    <meta
+      name="description"
+      content="Moonland 3D 卡通小熊吉祥物 glTF/GLB 模型的 Three.js 实时交互旋转预览、多视角渲染参考、技术规格解析与轻量化优化建议。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#viewer">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span>Moonland 3D 展示馆</span>
+        </a>
+
+        <nav class="site-nav" aria-label="页面导航">
+          <a href="#viewer">3D 互动预览</a>
+          <a href="#appearance">外观特征</a>
+          <a href="#specs">技术规格</a>
+          <a href="#recommendations">优化建议</a>
+        </nav>
+
+        <div class="header-actions">
+          <a
+            class="btn-link"
+            href="https://docs.google.com/document/d/14J8WygkBRYmO57hkuQO5LZRxEsmDf0Fp7vO9KHvvKSo/edit"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google 文档报告
+          </a>
+          <a
+            class="btn-link btn-link-primary"
+            href="./assets/moonland-bear.glb"
+            download="moonland-3D-模型-zgl84f-compatible.glb"
+          >
+            下载 GLB
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero: Interactive 3D Stage + Editorial Overview -->
+      <section id="viewer" class="hero-section">
+        <div class="container hero-grid">
+          <div class="viewer-card" id="viewer-card">
+            <div class="viewer-hud-top">
+              <div class="viewer-status" id="viewer-status">
+                <span class="status-dot" id="status-dot"></span>
+                <span id="status-text">正在初始化 Three.js 场景…</span>
+              </div>
+              <div class="viewer-top-actions">
+                <button
+                  type="button"
+                  class="icon-btn"
+                  id="btn-bg-toggle"
+                  aria-pressed="false"
+                  title="切换展台明暗背景"
+                >
+                  暗色展台
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  id="btn-fullscreen"
+                  title="全屏查看 3D 模型"
+                >
+                  全屏
+                </button>
+              </div>
+            </div>
+
+            <div
+              class="viewer-viewport"
+              id="viewer-viewport"
+              role="region"
+              aria-label="Moonland 3D 小熊模型可交互旋转画布"
+            >
+              <div class="viewer-overlay" id="viewer-loader">
+                <div class="loader-box">
+                  <p class="loader-title" id="loader-title">正在加载 3D 模型</p>
+                  <p class="loader-sub" id="loader-sub">
+                    moonland-bear.glb · 12.35 MB
+                  </p>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="progress-fill"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fallback-panel" id="viewer-fallback" hidden>
+                <img
+                  src="./assets/preview-sheet.png"
+                  alt="Moonland 3D 小熊模型六视角渲染预览图"
+                />
+                <p class="fallback-note" id="fallback-note">
+                  当前环境无法初始化 WebGL 或加载 Three.js，已切换为静态六视角高清渲染图。
+                </p>
+              </div>
+            </div>
+
+            <div class="viewer-controls" aria-label="3D 视角与渲染控制">
+              <div class="control-group" role="group" aria-label="视角预设">
+                <button
+                  type="button"
+                  class="ctrl-btn active"
+                  data-view="front"
+                  id="view-front"
+                >
+                  正面
+                </button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  data-view="iso"
+                  id="view-iso"
+                >
+                  3/4 视角
+                </button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  data-view="right"
+                  id="view-right"
+                >
+                  右侧
+                </button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  data-view="back"
+                  id="view-back"
+                >
+                  背面
+                </button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  data-view="left"
+                  id="view-left"
+                >
+                  左侧
+                </button>
+              </div>
+
+              <div class="control-group" role="group" aria-label="显示切换">
+                <button
+                  type="button"
+                  class="ctrl-btn active"
+                  id="btn-autorotate"
+                  aria-pressed="true"
+                >
+                  自动旋转
+                </button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  id="btn-wireframe"
+                  aria-pressed="false"
+                >
+                  线框检视
+                </button>
+                <button type="button" class="ctrl-btn" id="btn-reset">
+                  重置视角
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="hero-summary">
+            <div>
+              <p class="eyebrow">glTF 2.0 3D Asset Summary</p>
+              <h1>Moonland 小熊吉祥物 3D 模型</h1>
+              <p class="hero-lead">
+                高精度静态卡通角色模型，呈现一位头戴深蓝站长帽、背负彩色摩天轮的 Q
+                版浅棕色小熊形象。内嵌双 4K PBR
+                贴图，未依赖特殊扩展，可直接用于主流引擎展示与渲染预览。
+              </p>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-item">
+                <span class="metric-label">几何三角面</span>
+                <span class="metric-value">257,404</span>
+                <span class="metric-sub">203,688 顶点 · 单一网格</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">内嵌 PBR 贴图</span>
+                <span class="metric-value">4096 × 4096</span>
+                <span class="metric-sub">BaseColor + MetallicRoughness</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">模型文件体积</span>
+                <span class="metric-value">12.35 MB</span>
+                <span class="metric-sub">12,950,748 字节</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">骨骼与动画</span>
+                <span class="metric-value">静态无绑定</span>
+                <span class="metric-sub">纯展示 / 原型参考模型</span>
+              </div>
+            </div>
+
+            <div class="interaction-guide">
+              <strong>交互提示：</strong>在左侧展台按住左键拖拽可 360°
+              自由旋转，滚轮缩放细节，右键平移画面；点击底部按钮可快速切换正交与背面视角或开启线框拓扑检视。
+            </div>
+
+            <div class="file-meta-row">
+              <span>原文件名：<code>moonland-3D-模型-zgl84f-compatible.glb</code></span>
+              <span>导出器：<code>THREE.GLTFExporter r182</code></span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 2: Appearance & Multi-Angle Reference -->
+      <section id="appearance" class="content-section">
+        <div class="container">
+          <div class="section-header">
+            <h2>一、外观特征与多视角参考</h2>
+            <p class="section-subtitle">
+              基于六个正交与斜视角的纹理渲染分析角色造型细节
+            </p>
+          </div>
+
+          <div class="appearance-grid">
+            <div class="feature-list">
+              <article class="feature-row">
+                <h3>角色神态与动作</h3>
+                <p>
+                  浅棕色 Q
+                  版直立小熊造型，黑色椭圆形眼睛搭配粉色腮红，张嘴微笑；左手举起做欢迎挥手动作，掌心带有粉色肉垫细节，整体气质亲切明快。
+                </p>
+              </article>
+              <article class="feature-row">
+                <h3>站长制服与随身配件</h3>
+                <p>
+                  头戴深藏青色金边站长帽（帽檐带金线、正面镶金色轮盘徽章），身穿白短袖与深蓝背心制服，配桃红色蝴蝶结、金色胸章纽扣及姜黄色斜挎邮差包。
+                </p>
+              </article>
+              <article class="feature-row">
+                <h3>背部彩色摩天轮结构</h3>
+                <p>
+                  角色背后连接一座大型橙黄色辐射状摩天轮框架，外圈装饰黄、粉红、蓝绿等彩色球形座舱，在正面与侧面轮廓中均具备极高辨识度。
+                </p>
+              </article>
+              <article class="feature-row">
+                <h3>哑光 PBR 材质质感</h3>
+                <p>
+                  由 4K 基础颜色贴图与金属/粗糙度贴图驱动，表面整体呈温和哑光质感（平均粗糙度约
+                  0.82，金属度接近 0），观感接近绒布或精修潮玩手办。
+                </p>
+              </article>
+            </div>
+
+            <div class="reference-sheet-card">
+              <button
+                type="button"
+                class="reference-sheet-btn"
+                id="btn-open-lightbox"
+                aria-label="点击放大查看六视角渲染参考图"
+              >
+                <img
+                  src="./assets/preview-sheet.png"
+                  alt="Moonland 3D 小熊模型的正面、右侧、左侧、背面及两个 3/4 视角渲染图"
+                  loading="lazy"
+                />
+              </button>
+              <div class="reference-caption">
+                <span>六视角正交与 3/4 渲染参考图（Front / Back / Left / Right / Iso）</span>
+                <span class="zoom-hint">点击查看大图</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Technical Specifications -->
+      <section id="specs" class="content-section">
+        <div class="container">
+          <div class="section-header">
+            <h2>二、文件结构与技术规格</h2>
+            <p class="section-subtitle">
+              直接解析 GLB 二进制 JSON 区块与缓冲区分布得出
+            </p>
+          </div>
+
+          <div class="specs-card">
+            <div class="storage-breakdown">
+              <div class="storage-header">
+                <span class="storage-title">二进制体积构成分布</span>
+                <span class="storage-total">总计 12.35 MiB（12,950,748 B）</span>
+              </div>
+              <div class="storage-bar" role="img" aria-label="几何数据占74.2%，基础颜色贴图占15.9%，金属粗糙度贴图占9.9%">
+                <div class="bar-seg seg-geo" title="几何缓冲数据：9.16 MiB (74.2%)"></div>
+                <div class="bar-seg seg-base" title="BaseColor 4K 贴图：1.96 MiB (15.9%)"></div>
+                <div class="bar-seg seg-pbr" title="MetallicRoughness 4K 贴图：1.23 MiB (9.9%)"></div>
+              </div>
+              <div class="storage-legend">
+                <span class="legend-item">
+                  <span class="legend-swatch" style="background: var(--accent-navy)"></span>
+                  几何缓冲数据 9.16 MiB（74.2%）
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch" style="background: var(--accent-brass)"></span>
+                  BaseColor 4K JPEG 1.96 MiB（15.9%）
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch" style="background: var(--accent-teal)"></span>
+                  MetallicRoughness 4K JPEG 1.23 MiB（9.9%）
+                </span>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="spec-table">
+                <thead>
+                  <tr>
+                    <th>参数类别</th>
+                    <th>具体规格与数值</th>
+                    <th>评估状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>文件格式与大小</td>
+                    <td>
+                      glTF 2.0 Binary (<code>.glb</code>)，约 12.35 MB（12,950,748 字节）
+                    </td>
+                    <td><span class="badge badge-good">标准通用</span></td>
+                  </tr>
+                  <tr>
+                    <td>导出工具与扩展</td>
+                    <td>
+                      <code>THREE.GLTFExporter r182</code>，未声明额外必需扩展（无 Draco / KTX2 依赖）
+                    </td>
+                    <td><span class="badge badge-good">兼容性佳</span></td>
+                  </tr>
+                  <tr>
+                    <td>场景节点层级</td>
+                    <td>
+                      1 个 Scene (<code>AuxScene</code>)、2 个 Node、1 个合并 Mesh (<code>mesh_0</code>)、1 套材质
+                    </td>
+                    <td><span class="badge badge-neutral">单一整体</span></td>
+                  </tr>
+                  <tr>
+                    <td>几何面数与属性</td>
+                    <td>
+                      203,688 顶点 / 257,404 三角面，含 <code>POSITION</code>、<code>NORMAL</code>、<code>TEXCOORD_0</code>
+                    </td>
+                    <td><span class="badge badge-warn">高模密度</span></td>
+                  </tr>
+                  <tr>
+                    <td>包围盒尺寸</td>
+                    <td>
+                      宽 <code>0.74</code> × 高 <code>0.99</code> × 深 <code>0.43</code>（居中于原点，已归一化至约 1 单位高）
+                    </td>
+                    <td><span class="badge badge-good">比例规范</span></td>
+                  </tr>
+                  <tr>
+                    <td>贴图与材质通道</td>
+                    <td>
+                      标准 PBR 材质，2 张 4096×4096 JPEG；平均粗糙度 ≈ 0.82，金属度 ≈ 0.00
+                    </td>
+                    <td><span class="badge badge-warn">4K 高清</span></td>
+                  </tr>
+                  <tr>
+                    <td>骨骼、动画与相机</td>
+                    <td>
+                      无 <code>Skin</code>（骨骼）、无 <code>Animation</code>（动画）、无预设 <code>Camera</code>
+                    </td>
+                    <td><span class="badge badge-neutral">纯静态资产</span></td>
+                  </tr>
+                  <tr>
+                    <td>文件时间记录</td>
+                    <td>最后修改 2026-12-22；Google Drive 上传于 2026-12-24</td>
+                    <td><span class="badge badge-neutral">最新记录</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Quality & Engineering Recommendations -->
+      <section id="recommendations" class="content-section">
+        <div class="container">
+          <div class="section-header">
+            <h2>三、质量评估与下游应用建议</h2>
+            <p class="section-subtitle">
+              面向展示预览、Web 轻量化与互动动画的工程落地参考
+            </p>
+          </div>
+
+          <div class="advice-grid">
+            <article class="advice-card">
+              <span class="advice-tag tag-good">核心优势</span>
+              <h3>开箱即用的跨平台展示效果</h3>
+              <p>
+                造型完整、色彩明快，采用无扩展标准 glTF 2.0
+                打包且尺寸已归一化居中，可直接导入 Blender、Unity、Unreal 或 Web
+                3D 查看器，非常适合方案汇报、商品概念预览与静帧渲染。
+              </p>
+            </article>
+
+            <article class="advice-card">
+              <span class="advice-tag tag-warn">局部细节提示</span>
+              <h3>背面摩天轮底部存在轻微不对称</h3>
+              <p>
+                模型具典型 AI 生成或高模雕刻一体导出特征，近景表面略有轻微多边形起伏；背面摩天轮左下角多出一颗较小粉球且支架底端与斜挎包肩带略微粘连，如需近景特写或工业级
+                3D 打印建议先在建模软件中修整。
+              </p>
+            </article>
+
+            <article class="advice-card">
+              <span class="advice-tag tag-navy">Web / 移动端轻量化</span>
+              <h3>减面 + 贴图压缩可缩小至 1–2 MB</h3>
+              <p>
+                当前 25.7 万面与双 4K 贴图对移动网络加载偏重。建议重拓扑减面至
+                1 万–3 万面并烘焙法线贴图，将贴图降至 1K–2K（WebP 或 KTX2），配合
+                Draco 几何压缩可显著提升首屏加载速度。
+              </p>
+            </article>
+
+            <article class="advice-card">
+              <span class="advice-tag tag-teal">游戏与动画改造</span>
+              <h3>需先拆件再进行骨骼绑定</h3>
+              <p>
+                由于当前所有部件已合并为单个无骨骼网格，若需实现小熊挥手、行走或背部摩天轮独立旋转等互动效果，需先在
+                Blender/Maya 中拆分摩天轮与主体，再重新布线并绑定骨骼权重。
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Moonland 3D 模型交互展示与摘要报告 · 整理日期 2026-12-24</span>
+        <div class="footer-links">
+          <a
+            href="https://drive.google.com/file/d/1yg7eLNyZzAvnqwJmptISBi2XR0cOYcPM/view?usp=drive_link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            原始 Drive 模型
+          </a>
+          <a
+            href="https://docs.google.com/document/d/14J8WygkBRYmO57hkuQO5LZRxEsmDf0Fp7vO9KHvvKSo/edit"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google 文档摘要
+          </a>
+          <a
+            href="https://github.com/pengjane0204-coder/moonland-3d-showcase"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub 仓库
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Reference Sheet Lightbox -->
+    <div
+      class="lightbox"
+      id="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="六视角渲染参考图放大预览"
+      hidden
+    >
+      <div class="lightbox-inner">
+        <button type="button" class="lightbox-close" id="btn-close-lightbox">
+          关闭预览 (Esc)
+        </button>
+        <img
+          src="./assets/preview-sheet.png"
+          alt="Moonland 3D 小熊模型六视角高清渲染参考图"
+        />
+      </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
